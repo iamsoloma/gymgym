@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import TrainingList from './screens/TrainingList.jsx'
 import ActiveWorkout from './screens/ActiveWorkout.jsx'
 import { loadDb, saveDb } from './data/db.js'
 import { createTraining } from './data/repository.js'
+import { createSync } from './data/sync.js'
 
 // Стили корневого контейнера живут здесь же, отдельного CSS-файла нет
 const appStyle = {
@@ -12,11 +13,34 @@ const appStyle = {
   boxSizing: 'border-box',
 }
 
+const syncStatusStyle = {
+  position: 'fixed',
+  top: 8,
+  right: 12,
+  fontSize: '0.75rem',
+  color: '#9aa0a6',
+}
+
+const syncStatusText = {
+  syncing: 'синхронизация…',
+  synced: 'сохранено на сервере',
+  offline: 'нет связи с сервером',
+  error: 'ошибка синхронизации',
+}
+
 export default function App() {
   // db — вся "база" в состоянии React
   const [db, setDb] = useState(loadDb)
   // null = список тренировок, число = id активной тренировки
   const [activeTrainingId, setActiveTrainingId] = useState(null)
+  const [syncStatus, setSyncStatus] = useState(null)
+  const syncRef = useRef(null)
+
+  useEffect(() => {
+    const sync = createSync({ onRemoteData: setDb, onStatus: setSyncStatus })
+    syncRef.current = sync
+    return () => sync.stop()
+  }, [])
 
   // Все изменения базы идут через эту функцию + сразу сохраняются
   function updateDb(mutator) {
@@ -26,10 +50,12 @@ export default function App() {
       saveDb(next)
       return next
     })
+    syncRef.current?.markDirty()
   }
 
   return (
     <div style={appStyle}>
+      {syncStatus && <div style={syncStatusStyle}>{syncStatusText[syncStatus]}</div>}
       {activeTrainingId === null ? (
         <TrainingList
           db={db}

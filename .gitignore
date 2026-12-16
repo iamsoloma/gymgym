@@ -22,3 +22,8 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Go backend
+backend/gymgym
+backend/*.db
+backend/*.db-*
