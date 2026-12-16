@@ -42,6 +42,9 @@ export default function App() {
     return () => sync.stop()
   }, [])
 
+  // Тренировка могла исчезнуть после синхронизации с сервером — тогда показываем список
+  const activeTrainingExists = activeTrainingId !== null && db.trainings.some((t) => t.id === activeTrainingId)
+
   // Все изменения базы идут через эту функцию + сразу сохраняются
   function updateDb(mutator) {
     setDb((prev) => {
@@ -56,7 +59,7 @@ export default function App() {
   return (
     <div style={appStyle}>
       {syncStatus && <div style={syncStatusStyle}>{syncStatusText[syncStatus]}</div>}
-      {activeTrainingId === null ? (
+      {!activeTrainingExists ? (
         <TrainingList
           db={db}
           onStart={() => {
