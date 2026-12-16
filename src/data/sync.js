@@ -98,18 +98,20 @@ export function createSync({ onRemoteData, onStatus }) {
         const remote = await fetchRemote()
         if (stopped) return
         state = loadSyncState()
-        if (state.revision !== before.revision || state.dirty) {
-          // Пока шёл запрос, другая вкладка синхронизировалась или изменила данные — ответ мог устареть
+        if (state.revision !== before.revision) {
+          // Пока шёл запрос, другая вкладка синхронизировалась — ответ мог устареть
         } else if (remote.revision === 0 && state.revision > 0) {
           // Базу сервера пересоздали и она пуста — заливаем локальные данные
           state = { revision: 0, dirty: true }
           saveState(state)
+        } else if (state.dirty) {
+          // Пока шёл запрос, данные изменили локально — отправим их ниже
         } else if (remote.revision < state.revision) {
           // Базу пересоздали, и другое устройство уже записало туда данные — это конфликт
           backupLocal(remote)
           adopt(remote)
           state = loadSyncState()
-        } else if (remote.revision !== state.revision && !state.dirty) {
+        } else if (remote.revision !== state.revision) {
           adopt(remote)
           state = loadSyncState()
         }
