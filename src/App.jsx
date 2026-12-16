@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import TrainingList from './screens/TrainingList.jsx'
 import ActiveWorkout from './screens/ActiveWorkout.jsx'
-import { loadDb, saveDb } from './data/db.js'
+import { DB_KEY, loadDb, saveDb } from './data/db.js'
 import { createTraining } from './data/repository.js'
 import { createSync } from './data/sync.js'
 
@@ -39,7 +39,15 @@ export default function App() {
   useEffect(() => {
     const sync = createSync({ onRemoteData: setDb, onStatus: setSyncStatus })
     syncRef.current = sync
-    return () => sync.stop()
+    // Другая вкладка изменила базу — подхватываем, чтобы не сохранить поверх устаревший снимок
+    function onStorage(e) {
+      if (e.key === DB_KEY) setDb(loadDb())
+    }
+    window.addEventListener('storage', onStorage)
+    return () => {
+      sync.stop()
+      window.removeEventListener('storage', onStorage)
+    }
   }, [])
 
   // Тренировка могла исчезнуть после синхронизации с сервером — тогда показываем список
