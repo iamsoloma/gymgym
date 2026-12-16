@@ -74,6 +74,15 @@ export function createSync({ onRemoteData, onStatus }) {
     onRemoteData(db)
   }
 
+  // Перед заменой локальных данных серверными сохраняем локальную копию, если они различаются
+  function backupLocal(snapshot) {
+    const current = loadDb()
+    if (JSON.stringify(current) === JSON.stringify(toDb(snapshot))) return
+    const key = `gymgym-data-conflict-${new Date().toISOString()}`
+    localStorage.setItem(key, JSON.stringify(current))
+    console.warn(`gymgym: конфликт синхронизации, локальные данные сохранены в localStorage["${key}"]`)
+  }
+
   async function syncNow() {
     if (stopped) return
     if (running) {
@@ -88,10 +97,15 @@ export function createSync({ onRemoteData, onStatus }) {
         const remote = await fetchRemote()
         if (stopped) return
         state = loadSyncState()
-        if (remote.revision < state.revision) {
-          // Сервер моложе клиента (например, базу сервера пересоздали) — заливаем локальные данные
-          state = { revision: remote.revision, dirty: true }
+        if (remote.revision === 0 && state.revision > 0) {
+          // Базу сервера пересоздали и она пуста — заливаем локальные данные
+          state = { revision: 0, dirty: true }
           saveState(state)
+        } else if (remote.revision < state.revision) {
+          // Базу пересоздали, и другое устройство уже записало туда данные — это конфликт
+          backupLocal(remote)
+          adopt(remote)
+          state = loadSyncState()
         } else if (remote.revision !== state.revision && !state.dirty) {
           adopt(remote)
           state = loadSyncState()
@@ -103,12 +117,7 @@ export function createSync({ onRemoteData, onStatus }) {
         const result = await pushRemote(local, state.revision)
         if (stopped) return
         if (result.conflict) {
-          const current = loadDb()
-          if (JSON.stringify(current) !== JSON.stringify(toDb(result.remote))) {
-            const key = `gymgym-data-conflict-${new Date().toISOString()}`
-            localStorage.setItem(key, JSON.stringify(current))
-            console.warn(`gymgym: конфликт синхронизации, локальные данные сохранены в localStorage["${key}"]`)
-          }
+          backupLocal(result.remote)
           adopt(result.remote)
         } else {
           saveState({ revision: result.revision, dirty: seq !== changeSeq })
