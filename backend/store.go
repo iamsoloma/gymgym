@@ -56,7 +56,7 @@ type Set struct {
 	TrainingID int64    `json:"training_id"`
 	ExerciseID int64    `json:"exercise_id"`
 	WeightKg   *float64 `json:"weight_kg"`
-	Reps       int64    `json:"reps"`
+	Reps       float64  `json:"reps"`
 	StartedAt  *string  `json:"started_at"`
 	FinishedAt *string  `json:"finished_at"`
 }

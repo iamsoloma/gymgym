@@ -47,7 +47,7 @@ func sampleData() map[string]any {
 		"sets": []any{
 			map[string]any{"id": 1, "training_id": 1, "exercise_id": 1, "weight_kg": 60.5, "reps": 10,
 				"started_at": "2026-12-16T10:00:00.000Z", "finished_at": "2026-12-16T10:01:00.000Z"},
-			map[string]any{"id": 2, "training_id": 1, "exercise_id": 1, "weight_kg": nil, "reps": 12,
+			map[string]any{"id": 2, "training_id": 1, "exercise_id": 1, "weight_kg": nil, "reps": 12.5,
 				"started_at": "2026-12-16T10:03:00.000Z", "finished_at": "2026-12-16T10:04:00.000Z"},
 		},
 		"nextId": map[string]any{"training": 2, "exercise": 2, "set": 3},
