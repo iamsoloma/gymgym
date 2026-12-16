@@ -2,7 +2,7 @@
 // trainings(id, date), exercises(id, name), sets(id, training_id, exercise_id, weight_kg, reps, started_at, finished_at)
 // Данные лежат в localStorage браузера — переживают перезагрузку страницы.
 
-const KEY = 'gymgym-data'
+export const DB_KEY = 'gymgym-data'
 
 // Пустая структура — как пустые таблицы в SQL
 function emptyDb() {
@@ -10,7 +10,7 @@ function emptyDb() {
 }
 
 export function loadDb() {
-  const raw = localStorage.getItem(KEY)
+  const raw = localStorage.getItem(DB_KEY)
   if (!raw) return emptyDb()
   try {
     return JSON.parse(raw)
@@ -20,5 +20,5 @@ export function loadDb() {
 }
 
 export function saveDb(db) {
-  localStorage.setItem(KEY, JSON.stringify(db))
+  localStorage.setItem(DB_KEY, JSON.stringify(db))
 }
