@@ -94,10 +94,13 @@ export function createSync({ onRemoteData, onStatus }) {
     try {
       let state = loadSyncState()
       if (!state.dirty) {
+        const before = state
         const remote = await fetchRemote()
         if (stopped) return
         state = loadSyncState()
-        if (remote.revision === 0 && state.revision > 0) {
+        if (state.revision !== before.revision || state.dirty) {
+          // Пока шёл запрос, другая вкладка синхронизировалась или изменила данные — ответ мог устареть
+        } else if (remote.revision === 0 && state.revision > 0) {
           // Базу сервера пересоздали и она пуста — заливаем локальные данные
           state = { revision: 0, dirty: true }
           saveState(state)
